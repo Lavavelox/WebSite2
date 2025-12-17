@@ -63,30 +63,30 @@ function Home() {
         console.log(data)
 
 
-        function callback () {
-           const obj = { ...state }
-        delete obj[i.uuid]
-        setState(obj)
-        readUserData(`tareas/${i.uuid}`, setTareas) 
-        }
+function callback() {
+   const obj = { ...state }
+   delete obj[i.uuid]
+   setState(obj)
+   readUserData(`tareas/${i.uuid}`, setTareas, null, 50)  // ← AÑADE ", null, 50"
+}
         writeUserData(`tareas/${i['sucursal uuid']}/${i.uuid}`, data, callback)
         
     }
 
-    function save(i) {
-        writeUserData(`tareas/${i['sucursal uuid']}/${i.uuid}`, state[i.uuid])
-        const obj = { ...state }
-        delete obj[i.uuid]
-        setState(obj)
-        readUserData(`tareas`, setTareas)
+function save(i) {
+    writeUserData(`tareas/${i['sucursal uuid']}/${i.uuid}`, state[i.uuid])
+    const obj = { ...state }
+    delete obj[i.uuid]
+    setState(obj)
+    readUserData(`tareas`, setTareas, null, 50)  // ← AÑADE ", null, 50"
+}
+function deletConfirm() {
+    const callback = () => {
+        readUserData(`tareas`, setTareas, null, 50)  // ← AÑADE ", null, 50"
+        setModal('')
     }
-    function deletConfirm() {
-        const callback = () => {
-            readUserData(`tareas`, setTareas)
-            setModal('')
-        }
-        removeData(`tareas/${item['sucursal uuid']}/${item.uuid}`, null, callback)
-    }
+    removeData(`tareas/${item['sucursal uuid']}/${item.uuid}`, null, callback)
+}
     function delet(i) {
         setUserItem(i)
         setModal('Delete')
@@ -127,7 +127,7 @@ function Home() {
     // }, [user, tareas, sucursales])
     useEffect(() => {
         readUserData('sucursales', setSucursales)
-        readUserData('tareas', setTareas)
+        readUserData('tareas', setTareas, null, 50)  // ← AÑADE ", null, 50"
     }, [tag])
     console.log(state)
     tareas !== null && tareas !== undefined && console.log(Object.values(Object.values(tareas).reduce((acc, el) => { return { ...acc, ...el } }, {})))

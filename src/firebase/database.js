@@ -64,13 +64,32 @@ function writeUserData(rute, object, callback) {
       console.log(err)
       })
 }
-function readUserData(route, setUserData, callback) {
+function readUserData(route, setUserData, callback, limit = 100) {
   onValue(ref(db, route), (snapshot) => {
     if (snapshot.exists()) {
-      setUserData(snapshot.val());
+      const data = snapshot.val();
+      
+      // SI hay límite, cortamos los datos
+      if (limit && limit > 0) {
+        const keys = Object.keys(data);
+        const limitedData = {};
+        
+        // Tomamos solo los primeros 'limit' registros
+        keys.slice(0, limit).forEach(key => {
+          limitedData[key] = data[key];
+        });
+        
+        console.log(`🚀 Optimizado: ${keys.slice(0, limit).length} de ${keys.length} registros`);
+        setUserData(limitedData);
+      } else {
+        // Sin límite (comportamiento original)
+        setUserData(data);
+      }
+      
       callback && callback !== undefined ? callback() : ''
     } else {
       callback && callback !== undefined ? callback() : ''
+      setUserData(null);
     }
   });
 }
